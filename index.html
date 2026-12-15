@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Passport — Digital Property & Document Vault</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-light: #dbeafe;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      font-size: 0.95rem;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .controls input, .controls select {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .doc-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .status-ok { color: var(--success); font-weight: 600; font-size: 0.82rem; }
+    .status-warn { color: var(--warning); font-weight: 600; font-size: 0.82rem; }
+    .status-exp { color: var(--danger); font-weight: 600; font-size: 0.82rem; }
+
+    .delete-btn {
+      background: #fee2e2;
+      color: var(--danger);
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .summary-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      flex: 1;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+
+    .stat span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🏠 Home Passport</h1>
+        <p>Apne ghar ke sabhi documents, warranties aur maintenance records ek jagah rakhein</p>
+      </div>
+      <div id="propertyBadge" style="background: rgba(255,255,255,0.18); padding: 8px 14px; border-radius: 8px; font-size: 0.85rem;">
+        Verified Digital Home Record
+      </div>
+    </header>
+
+    <div class="summary-bar">
+      <div class="stat">
+        <strong id="totalDocs">0</strong>
+        <span>Total Records</span>
+      </div>
+      <div class="stat">
+        <strong id="expiringSoon">0</strong>
+        <span>Expiring Soon (30d)</span>
+      </div>
+      <div class="stat">
+        <strong id="totalValue">₹0</strong>
+        <span>Asset / Bill Value</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Add Record Form -->
+      <div class="card">
+        <h2>+ Add Home Record</h2>
+        <form id="recordForm">
+          <div class="form-group">
+            <label for="title">Document / Item Name</label>
+            <input type="text" id="title" placeholder="e.g., Property Registry, AC Warranty" required />
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="Property & Legal">Property & Legal</option>
+              <option value="Utility Bills">Utility Bills (Electricity/Water/Gas)</option>
+              <option value="Appliance Warranty">Appliance Warranty</option>
+              <option value="Home Insurance">Home Insurance</option>
+              <option value="Maintenance & Repair">Maintenance & Repair</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="refNumber">Document / Consumer ID</label>
+            <input type="text" id="refNumber" placeholder="e.g., K-Number / Policy No." />
+          </div>
+
+          <div class="form-group">
+            <label for="expiryDate">Renewal / Expiry Date (Optional)</label>
+            <input type="date" id="expiryDate" />
+          </div>
+
+          <div class="form-group">
+            <label for="amount">Amount / Valuation (₹)</label>
+            <input type="number" id="amount" placeholder="0" min="0" />
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes / Storage Location</label>
+            <textarea id="notes" rows="2" placeholder="e.g., Original file in bedroom locker"></textarea>
+          </div>
+
+          <button type="submit">Save to Home Passport</button>
+        </form>
+      </div>
+
+      <!-- Right: Records List -->
+      <div class="card">
+        <h2>📁 Your Home Records</h2>
+        <div class="controls">
+          <input type="text" id="searchInput" placeholder="Search document or ID..." />
+          <select id="filterCategory">
+            <option value="All">All Categories</option>
+            <option value="Property & Legal">Property & Legal</option>
+            <option value="Utility Bills">Utility Bills</option>
+            <option value="Appliance Warranty">Appliance Warranty</option>
+            <option value="Home Insurance">Home Insurance</option>
+            <option value="Maintenance & Repair">Maintenance & Repair</option>
+          </select>
+        </div>
+
+        <div id="recordsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("recordForm");
+    const recordsList = document.getElementById("recordsList");
+    const searchInput = document.getElementById("searchInput");
+    const filterCategory = document.getElementById("filterCategory");
+
+    let records = JSON.parse(localStorage.getItem("homePassportData")) || [
+      {
+        id: 1,
+        title: "Property Sale Deed & Registry",
+        category: "Property & Legal",
+        refNumber: "REG-2024-8891",
+        expiryDate: "",
+        amount: 4500000,
+        notes: "Original copy bank locker me rakhi hai"
+      },
+      {
+        id: 2,
+        title: "Home Structure Insurance",
+        category: "Home Insurance",
+        refNumber: "POL-992104",
+        expiryDate: new Date(Date.now() + 15 * 86400000).toISOString().split("T")[0],
+        amount: 12500,
+        notes: "Annual renewal due soon"
+      }
+    ];
+
+    function saveData() {
+      localStorage.setItem("homePassportData", JSON.stringify(records));
+      renderRecords();
+    }
+
+    function getExpiryStatus(dateStr) {
+      if (!dateStr) return { text: "No Expiry", cls: "status-ok", soon: false };
+      const today = new Date();
+      const target = new Date(dateStr);
+      const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) return { text: `Expired (${Math.abs(diffDays)}d ago)`, cls: "status-exp", soon: false };
+      if (diffDays <= 30) return { text: `Expiring in ${diffDays} days`, cls: "status-warn", soon: true };
+      return { text: `Valid till ${dateStr}`, cls: "status-ok", soon: false };
+    }
+
+    function renderRecords() {
+      const query = searchInput.value.toLowerCase();
+      const cat = filterCategory.value;
+
+      const filtered = records.filter(item => {
+        const matchesSearch =
+          item.title.toLowerCase().includes(query) ||
+          (item.refNumber && item.refNumber.toLowerCase().includes(query));
+        const matchesCat = cat === "All" || item.category === cat;
+        return matchesSearch && matchesCat;
+      });
+
+      // Update summary stats
+      document.getElementById("totalDocs").textContent = records.length;
+      const soonCount = records.filter(r => getExpiryStatus(r.expiryDate).soon).length;
+      document.getElementById("expiringSoon").textContent = soonCount;
+      const totalVal = records.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      document.getElementById("totalValue").textContent = "₹" + totalVal.toLocaleString("en-IN");
+
+      if (filtered.length === 0) {
+        recordsList.innerHTML = `<p style="color:#6b7280; text-align:center; padding:20px;">Koi record nahi mila. Left form se naya document add karein.</p>`;
+        return;
+      }
+
+      recordsList.innerHTML = filtered.map(item => {
+        const status = getExpiryStatus(item.expiryDate);
+        return `
+          <div class="doc-item">
+            <div>
+              <span class="badge">${item.category}</span>
+              <h3 style="font-size:1rem; margin-bottom:4px;">${item.title}</h3>
+              <p style="font-size:0.85rem; color:#4b5563;">
+                ${item.refNumber ? `<strong>ID:</strong> ${item.refNumber} • ` : ""}
+                ${item.amount ? `<strong>Value:</strong> ₹${Number(item.amount).toLocaleString("en-IN")}` : ""}
+              </p>
+              ${item.notes ? `<p style="font-size:0.82rem; color:#6b7280; margin-top:4px;">📝 ${item.notes}</p>` : ""}
+              <p class="${status.cls}" style="margin-top:6px;">● ${status.text}</p>
+            </div>
+            <button class="delete-btn" onclick="deleteRecord(${item.id})">Delete</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const newRecord = {
+        id: Date.now(),
+        title: document.getElementById("title").value.trim(),
+        category: document.getElementById("category").value,
+        refNumber: document.getElementById("refNumber").value.trim(),
+        expiryDate: document.getElementById("expiryDate").value,
+        amount: document.getElementById("amount").value,
+        notes: document.getElementById("notes").value.trim()
+      };
+      records.unshift(newRecord);
+      form.reset();
+      saveData();
+    });
+
+    function deleteRecord(id) {
+      records = records.filter(r => r.id !== id);
+      saveData();
+    }
+
+    searchInput.addEventListener("input", renderRecords);
+    filterCategory.addEventListener("change", renderRecords);
+
+    renderRecords();
+  </script>
+</body>
+</html>
